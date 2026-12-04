@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KC2ExcitementPreview.Core/KC2ExcitementPreview.Core.csproj" />
+    <Project Path="src/KC2ExcitementPreview/KC2ExcitementPreview.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KC2ExcitementPreview.Core.Tests/KC2ExcitementPreview.Core.Tests.csproj" />
+  </Folder>
+</Solution>

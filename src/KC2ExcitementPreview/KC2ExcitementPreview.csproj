@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KC2ExcitementPreview.Core\KC2ExcitementPreview.Core.csproj" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\GamePlugin.targets" />
+
+</Project>
