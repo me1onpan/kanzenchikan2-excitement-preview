@@ -9,10 +9,11 @@ public sealed class Plugin : BasePlugin
 {
     public override void Load()
     {
-        PreviewOverlay.Enabled = Config.Bind("General", "Enabled", true, "是否在悬停命令时显示兴奋度增量预览。");
-        PreviewOverlay.ToggleKey = Config.Bind("General", "ToggleKey", Key.F8, "切换预览显示的热键（Input System 键名）。");
-        PreviewOverlay.Previewer = new ExcitementPreviewer(Log);
-        AddComponent<PreviewOverlay>();
+        PreviewDriver.Enabled = Config.Bind("General", "Enabled", true, "是否在悬停命令时显示兴奋度增量预览。");
+        PreviewDriver.ToggleKey = Config.Bind("General", "ToggleKey", Key.F8, "切换预览显示的热键（Input System 键名）。");
+        PreviewDriver.Previewer = new ExcitementPreviewer(Log);
+        PreviewDriver.Gauge = new GaugePreview(Log);
+        AddComponent<PreviewDriver>();
         Log.LogInfo("KC2 Excitement Preview 已加载。");
     }
 }

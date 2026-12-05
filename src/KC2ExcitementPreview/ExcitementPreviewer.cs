@@ -17,7 +17,7 @@ sealed class ExcitementPreviewer
     /// hovered 为指针下的 UI 对象。返回 null 表示不显示预览：
     /// 不是命令、命令已生效（会被解除）、不可交互、或游戏状态不可读。
     /// 永不抛异常：内部错误只记录一次日志并返回 null。
-    public Preview? PreviewFor(GameObject hovered)
+    public int? PreviewFor(GameObject hovered)
     {
         try
         {
@@ -32,7 +32,7 @@ sealed class ExcitementPreviewer
                 .Select(s => new ActiveCommand(s.ActingParts, s.ToCandidate().Amount))
                 .ToList();
             var snapshot = new TurnSnapshot(active, catalog.Excitement.Value, catalog.Cap.Value);
-            return TurnGain.Preview(snapshot, spec.ToCandidate());
+            return TurnGain.ThisTurn(snapshot, spec.ToCandidate());
         }
         catch (Exception e)
         {

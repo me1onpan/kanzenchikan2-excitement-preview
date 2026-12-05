@@ -25,28 +25,16 @@ public sealed record CandidateCommand(
 /// 执行命令前的游戏状态。
 public sealed record TurnSnapshot(IReadOnlyList<ActiveCommand> Active, float Excitement, float Cap);
 
-/// <param name="ThisTurn">执行后这一回合的兴奋度增量。</param>
-/// <param name="FollowingTurns">延后生效的命令此后每回合的增量（假定状态不变）；其它命令为 null。</param>
-public readonly record struct Preview(int ThisTurn, int? FollowingTurns);
-
 public static class TurnGain
 {
-    public static Preview Preview(TurnSnapshot snapshot, CandidateCommand candidate)
+    /// 执行候选命令后这一回合的兴奋度增量。
+    public static int ThisTurn(TurnSnapshot snapshot, CandidateCommand candidate)
     {
-        var others = snapshot.Active
+        var gain = snapshot.Active
             .Where(a => !a.ActingParts.Overlaps(candidate.ActingParts))
             .Sum(a => a.Amount);
-        var own = candidate.Amount;
+        if (!candidate.DelayedEffect) gain += candidate.Amount;
 
-        if (!candidate.DelayedEffect)
-            return new Preview(Round(Clamped(others + own, snapshot.Excitement, snapshot.Cap)), null);
-
-        var thisTurn = Clamped(others, snapshot.Excitement, snapshot.Cap);
-        int? following = own == 0f ? null : Round(Clamped(others + own, snapshot.Excitement + thisTurn, snapshot.Cap));
-        return new Preview(Round(thisTurn), following);
+        return (int)MathF.Round(MathF.Min(gain, MathF.Max(0f, snapshot.Cap - snapshot.Excitement)));
     }
-
-    static float Clamped(float gain, float excitement, float cap) => MathF.Min(gain, MathF.Max(0f, cap - excitement));
-
-    static int Round(float gain) => (int)MathF.Round(gain);
 }

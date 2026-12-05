@@ -22,7 +22,7 @@ public class TurnGainTests
     [Fact]
     public void 命令基础值按激烈程度放大()
     {
-        Assert.Equal(new Preview(15, null), TurnGain.Preview(Snapshot(), Candidate(10f, intensity: 1.5f)));
+        Assert.Equal(15, TurnGain.ThisTurn(Snapshot(), Candidate(10f, intensity: 1.5f)));
     }
 
     [Fact]
@@ -35,7 +35,7 @@ public class TurnGainTests
             new ActiveCommand(new HashSet<string>(), 50f), // 已放置的玩具不占执行部位
         };
 
-        Assert.Equal(new Preview(67, null), TurnGain.Preview(Snapshot(active), Candidate(10f)));
+        Assert.Equal(67, TurnGain.ThisTurn(Snapshot(active), Candidate(10f)));
     }
 
     [Fact]
@@ -47,21 +47,21 @@ public class TurnGainTests
             Intensity: 2f,
             DelayedEffect: false);
 
-        Assert.Equal(new Preview(24, null), TurnGain.Preview(Snapshot(), candidate));
+        Assert.Equal(24, TurnGain.ThisTurn(Snapshot(), candidate));
     }
 
     [Fact]
-    public void 延后生效的命令当回合不计入自身_此后每回合计入()
+    public void 延后生效的命令当回合不计入自身()
     {
         var active = new[] { new ActiveCommand(new HashSet<string>(), 50f) };
         var candidate = Candidate(40f, intensity: 2f, actingParts: new HashSet<string> { "ちんぽ" }, delayedEffect: true);
 
-        Assert.Equal(new Preview(50, 130), TurnGain.Preview(Snapshot(active), candidate));
+        Assert.Equal(50, TurnGain.ThisTurn(Snapshot(active), candidate));
     }
 
     [Fact]
     public void 增量按当前上限截断()
     {
-        Assert.Equal(new Preview(5, null), TurnGain.Preview(Snapshot(excitement: 795f, cap: 800f), Candidate(12f)));
+        Assert.Equal(5, TurnGain.ThisTurn(Snapshot(excitement: 795f, cap: 800f), Candidate(12f)));
     }
 }
