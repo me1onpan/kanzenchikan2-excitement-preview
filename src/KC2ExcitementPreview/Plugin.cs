@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace KC2ExcitementPreview;
 
-[BepInPlugin("kanzenchikan2.excitement-preview", "KC2 Excitement Preview", "0.2.1")]
+[BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 public sealed class Plugin : BasePlugin
 {
     public override void Load()
@@ -14,6 +14,6 @@ public sealed class Plugin : BasePlugin
         PreviewDriver.Previewer = new ExcitementPreviewer(Log);
         PreviewDriver.Gauge = new GaugePreview(Log);
         AddComponent<PreviewDriver>();
-        Log.LogInfo("KC2 Excitement Preview 已加载。");
+        Log.LogInfo($"{MyPluginInfo.PLUGIN_NAME} 已加载。");
     }
 }

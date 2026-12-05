@@ -2,7 +2,12 @@
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
+    <BepInExPluginGuid>kanzenchikan2.excitement-preview</BepInExPluginGuid>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\KC2ExcitementPreview.Core\KC2ExcitementPreview.Core.csproj" />

@@ -2,6 +2,11 @@
   <Import Project="$(MSBuildThisFileDirectory)local.props" Condition="Exists('$(MSBuildThisFileDirectory)local.props')" />
 
   <PropertyGroup>
+    <Product>KanzenChikan2 Excitement Preview</Product>
+    <Version>0.2.1</Version>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
