@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace KC2ExcitementPreview;
 
-[BepInPlugin("kanzenchikan2.excitement-preview", "KC2 Excitement Preview", "0.2.0")]
+[BepInPlugin("kanzenchikan2.excitement-preview", "KC2 Excitement Preview", "0.2.1")]
 public sealed class Plugin : BasePlugin
 {
     public override void Load()
