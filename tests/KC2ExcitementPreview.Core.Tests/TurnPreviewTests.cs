@@ -2,7 +2,7 @@ using KC2ExcitementPreview.Core;
 
 namespace KC2ExcitementPreview.Core.Tests;
 
-public class TurnGainTests
+public class TurnPreviewTests
 {
     static readonly HashSet<string> LeftHand = new() { "←手" };
 
@@ -19,10 +19,12 @@ public class TurnGainTests
         bool delayedEffect = false) =>
         new(actingParts ?? LeftHand, new[] { new Contribution(baseAmount, true) }, intensity, delayedEffect);
 
+    static ExcitementChange Gain(int amount) => new(amount, false);
+
     [Fact]
     public void 命令基础值按激烈程度放大()
     {
-        Assert.Equal(15, TurnGain.ThisTurn(Snapshot(), Candidate(10f, intensity: 1.5f)));
+        Assert.Equal(Gain(15), TurnPreview.ThisTurn(Snapshot(), Candidate(10f, intensity: 1.5f)));
     }
 
     [Fact]
@@ -35,7 +37,7 @@ public class TurnGainTests
             new ActiveCommand(new HashSet<string>(), 50f), // 已放置的玩具不占执行部位
         };
 
-        Assert.Equal(67, TurnGain.ThisTurn(Snapshot(active), Candidate(10f)));
+        Assert.Equal(Gain(67), TurnPreview.ThisTurn(Snapshot(active), Candidate(10f)));
     }
 
     [Fact]
@@ -47,7 +49,7 @@ public class TurnGainTests
             Intensity: 2f,
             DelayedEffect: false);
 
-        Assert.Equal(24, TurnGain.ThisTurn(Snapshot(), candidate));
+        Assert.Equal(Gain(24), TurnPreview.ThisTurn(Snapshot(), candidate));
     }
 
     [Fact]
@@ -56,12 +58,26 @@ public class TurnGainTests
         var active = new[] { new ActiveCommand(new HashSet<string>(), 50f) };
         var candidate = Candidate(40f, intensity: 2f, actingParts: new HashSet<string> { "ちんぽ" }, delayedEffect: true);
 
-        Assert.Equal(50, TurnGain.ThisTurn(Snapshot(active), candidate));
+        Assert.Equal(Gain(50), TurnPreview.ThisTurn(Snapshot(active), candidate));
     }
 
     [Fact]
     public void 增量按当前上限截断()
     {
-        Assert.Equal(5, TurnGain.ThisTurn(Snapshot(excitement: 795f, cap: 800f), Candidate(12f)));
+        Assert.Equal(Gain(5), TurnPreview.ThisTurn(Snapshot(excitement: 795f, cap: 800f), Candidate(12f)));
+    }
+
+    [Fact]
+    public void 警戒周围的减量为基础值除以整体强度_生效中的命令不计入()
+    {
+        var active = new[] { new ActiveCommand(new HashSet<string>(), 50f) };
+
+        Assert.Equal(new ExcitementChange(50, true), TurnPreview.ThisTurn(Snapshot(active, excitement: 735f), new StayAlert(100f, 2f)));
+    }
+
+    [Fact]
+    public void 警戒周围的减量最多降到0()
+    {
+        Assert.Equal(new ExcitementChange(30, true), TurnPreview.ThisTurn(Snapshot(excitement: 30f), new StayAlert(100f, 1f)));
     }
 }

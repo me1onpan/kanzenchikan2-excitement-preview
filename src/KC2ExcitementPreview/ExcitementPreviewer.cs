@@ -17,7 +17,7 @@ sealed class ExcitementPreviewer
     /// hovered 为指针下的 UI 对象。返回 null 表示不显示预览：
     /// 不是命令、命令已生效（会被解除）、不可交互、或游戏状态不可读。
     /// 永不抛异常：内部错误只记录一次日志并返回 null。
-    public int? PreviewFor(GameObject hovered)
+    public ExcitementChange? PreviewFor(GameObject hovered)
     {
         try
         {
@@ -25,14 +25,15 @@ sealed class ExcitementPreviewer
             if (toggle == null || toggle.isOn || !toggle.IsInteractable()) return null;
 
             var catalog = CurrentCatalog();
-            if (catalog == null || !catalog.ByToggle.TryGetValue(toggle.GetInstanceID(), out var spec)) return null;
+            var candidate = catalog?.CandidateFor(toggle);
+            if (candidate == null) return null;
 
             var active = catalog.ByToggle.Values
                 .Where(s => s.Toggle != null && s.Toggle.isOn)
                 .Select(s => new ActiveCommand(s.ActingParts, s.ToCandidate().Amount))
                 .ToList();
             var snapshot = new TurnSnapshot(active, catalog.Excitement.Value, catalog.Cap.Value);
-            return TurnGain.ThisTurn(snapshot, spec.ToCandidate());
+            return TurnPreview.ThisTurn(snapshot, candidate);
         }
         catch (Exception e)
         {

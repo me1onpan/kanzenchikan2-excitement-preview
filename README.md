@@ -2,11 +2,11 @@
 
 [![License](https://img.shields.io/github/license/me1onpan/kanzenchikan2-excitement-preview)](LICENSE)
 
-A BepInEx 6 plugin for KanzenChikan2 that previews this turn's Excitement Level gain before you use a command.
+A BepInEx 6 plugin for KanzenChikan2 that previews this turn's Excitement Level gain or drop before you use a command.
 
 **English** | [简体中文](README.zh-Hans.md)
 
-KanzenChikan2 Excitement Preview is a BepInEx plugin for KanzenChikan2 (完全痴○2). When you hover over a command, the plugin shows how much the Excitement Level will rise this turn if you use that command. The assembly is named `KC2ExcitementPreview`.
+KanzenChikan2 Excitement Preview is a BepInEx plugin for KanzenChikan2 (完全痴○2). When you hover over a command, the plugin shows how much the Excitement Level will rise this turn if you use that command. On Stay Alert, the plugin shows how much the Excitement Level will drop instead. The assembly is named `KC2ExcitementPreview`.
 
 This plugin is for an adult game and is intended for players aged 18 and over. Testing so far covers only game Ver1.1 in the Solo Molester route, not other versions or the Group Molestation route.
 
@@ -15,6 +15,7 @@ This plugin is for an adult game and is intended for players aged 18 and over. T
 - **Preview segment on the gauge.** The plugin draws a translucent, pulsing segment on top of the current fill. Its length matches this turn's gain, and the segment stops at the top of the gauge.
 - **Preview number.** The plugin appends `+N` to the game's own Excitement Level number, in the same color.
 - **Gain calculation.** The gain accounts for Intensity, leaves out active commands that the new command would replace, and stops at the current Excitement Level cap.
+- **Stay Alert drop.** The drop is 100 divided by Overall Intensity, and the Excitement Level never goes below 0. The part of the fill that Stay Alert will remove turns dark and pulses, and the number shows `-N`.
 - **Hotkey toggle.** Press <kbd>F8</kbd> to turn the preview on or off. You can change the key in the configuration.
 
 ## Install
@@ -58,7 +59,7 @@ No prebuilt releases are available yet, so you need to build from source.
 
 ## Usage
 
-Start the game and enter the groping phase. Hover over a command and the preview segment appears on the excitement gauge, with `+N` after the number. Move the cursor away and the preview disappears.
+Start the game and enter the groping phase. Hover over a command and the preview segment appears on the excitement gauge, with `+N` after the number. On Stay Alert, the number shows `-N`. Move the cursor away and the preview disappears.
 
 The plugin previews only commands that a click would use. A click on an active command deactivates it, so hovering over an active command shows no preview.
 
@@ -80,6 +81,10 @@ Testing hasn't covered them yet. The plugin reads the game's command data at run
 **Does it handle the No Climax Order?**
 
 It may. The plugin clips the gain to the cap the game currently uses, and the No Climax Order sets that cap to 800. Testing hasn't covered this case yet.
+
+**Why does Stay Alert drop less at a higher Overall Intensity?**
+
+The game divides 100 by Overall Intensity. Stay Alert drops 200 at 0.5x, 100 at 1.0x and 50 at 2.0x, and the Excitement Level never goes below 0. The game's tutorial also says that a lower Overall Intensity makes Stay Alert drop the Excitement Level more.
 
 **Why does a toy or similar command preview a gain of 0?**
 

@@ -20,16 +20,30 @@ sealed class CommandSpec
         new(ActingParts, Contributions, Multiplier?.Value ?? 1f, DelayedEffect);
 }
 
+/// 警戒周围的规格，取自 警戒中ゲージ減少 状态里写 興奮度変化用 的 FloatOperator（BaseDrop / OverallIntensity）。
+sealed class StayAlertSpec
+{
+    public Toggle Toggle;
+    public FsmFloat BaseDrop;
+    public FsmFloat OverallIntensity;
+
+    public StayAlert ToCandidate() => new(BaseDrop.Value, OverallIntensity.Value);
+}
+
 /// 当前场景中全部命令的规格，以及兴奋度相关的全局变量。场景切换后需重建。
 sealed class CommandCatalog
 {
     const string CommandFsmName = "コマンド数値管理";
     const string ExcitementTargetSuffix = "興奮度変化用";
+    const string ExcitementChangeName = "興奮度変化用";
+    const string StayAlertState = "周囲を警戒";
+    const string StayAlertDropState = "警戒中ゲージ減少";
 
     public PlayMakerFSM Fsm;
     public FsmFloat Excitement;
     public FsmFloat Cap;
     public readonly Dictionary<int, CommandSpec> ByToggle = new();
+    public StayAlertSpec StayAlert; // 读不到规格时为 null
 
     /// 场景还没准备好时返回 null。
     public static CommandCatalog TryBuild()
@@ -60,9 +74,17 @@ sealed class CommandCatalog
                 Toggle = toggle,
                 ActingParts = actingParts.TryGetValue(toggle.GetInstanceID(), out var parts) ? parts : new HashSet<string>(),
                 Contributions = ExcitementContributions(add).ToArray(),
-                Multiplier = ResolveMultiplier(fsm, add.multiplierFloat),
+                Multiplier = ResolveVariable(fsm, add.multiplierFloat),
                 DelayedEffect = add.field_Public_Boolean_0,
             };
+        }
+
+        // 警戒周围不是普通命令：无论能否读到规格都不按普通命令预览
+        var stayAlertToggle = FindToggle(fsm, StayAlertState);
+        if (stayAlertToggle != null)
+        {
+            catalog.ByToggle.Remove(stayAlertToggle.GetInstanceID());
+            catalog.StayAlert = BuildStayAlert(fsm, stayAlertToggle);
         }
         return catalog.ByToggle.Count > 0 ? catalog : null;
     }
@@ -120,9 +142,54 @@ sealed class CommandCatalog
         }
     }
 
-    static FsmFloat ResolveMultiplier(PlayMakerFSM fsm, FsmFloat multiplier)
+    /// 悬停的 Toggle 对应的候选指令；不是可预览的指令时返回 null。
+    public Candidate CandidateFor(Toggle toggle)
     {
-        if (multiplier == null || !multiplier.UseVariable || string.IsNullOrEmpty(multiplier.Name)) return null;
-        return FsmVariables.GlobalVariables.FindFsmFloat(multiplier.Name) ?? fsm.FsmVariables.FindFsmFloat(multiplier.Name);
+        if (StayAlert != null && StayAlert.Toggle == toggle) return StayAlert.ToCandidate();
+        return ByToggle.TryGetValue(toggle.GetInstanceID(), out var spec) ? spec.ToCandidate() : null;
+    }
+
+    static Toggle ToggleOf(UiToggleAddGlobalFloatOnOff add) => add?.toggleGameObject?.Value?.GetComponent<Toggle>();
+
+    static Toggle FindToggle(PlayMakerFSM fsm, string stateName)
+    {
+        foreach (var action in ActionsOf(fsm, stateName))
+        {
+            var toggle = ToggleOf(action?.TryCast<UiToggleAddGlobalFloatOnOff>());
+            if (toggle != null) return toggle;
+        }
+        return null;
+    }
+
+    static StayAlertSpec BuildStayAlert(PlayMakerFSM fsm, Toggle toggle)
+    {
+        foreach (var action in ActionsOf(fsm, StayAlertDropState))
+        {
+            var op = action?.TryCast<FloatOperator>();
+            if (op?.storeResult?.Name != ExcitementChangeName || op.operation != FloatOperator.Operation.Divide) continue;
+
+            var baseDrop = ResolveOperand(fsm, op.float1);
+            var overallIntensity = ResolveOperand(fsm, op.float2);
+            if (baseDrop == null || overallIntensity == null) return null;
+            return new StayAlertSpec { Toggle = toggle, BaseDrop = baseDrop, OverallIntensity = overallIntensity };
+        }
+        return null;
+    }
+
+    static IEnumerable<FsmStateAction> ActionsOf(PlayMakerFSM fsm, string stateName)
+    {
+        foreach (var state in fsm.Fsm.States)
+            if (state?.Name == stateName) return state.Actions;
+        return Array.Empty<FsmStateAction>();
+    }
+
+    /// 常量原样返回，变量解析为其所引用的 FsmFloat。
+    static FsmFloat ResolveOperand(PlayMakerFSM fsm, FsmFloat operand) =>
+        operand == null ? null : operand.UseVariable ? ResolveVariable(fsm, operand) : operand;
+
+    static FsmFloat ResolveVariable(PlayMakerFSM fsm, FsmFloat reference)
+    {
+        if (reference == null || !reference.UseVariable || string.IsNullOrEmpty(reference.Name)) return null;
+        return FsmVariables.GlobalVariables.FindFsmFloat(reference.Name) ?? fsm.FsmVariables.FindFsmFloat(reference.Name);
     }
 }
